@@ -116,5 +116,19 @@ jar = [c({}), c({ name: 'trk', domain: '.ads.test', hostOnly: false, partitionKe
 await replaceSiteCookies('shop.test', [c({ name: 'new' })]);
 assert(ids().join() === 'new www.shop.test / ,trk .ads.test / ', "Restoring a profile leaves a tracker's unpartitioned cookie alone");
 
+console.log('\n[Editing]');
+const old = c({ value: 'keep' });
+jar = [old, c({ path: '/a' })];
+message = '';
+await setCookie({ ...old, isSession: true, value: 'bad;value' }, tab, old).catch((err) => { message = err.message; });
+assert(message && jar.some((x) => x.value === 'keep'), 'A refused edit keeps the original cookie');
+await setCookie({ ...old, isSession: true, value: 'new' }, tab, old);
+assert(jar.length === 2 && jar.some((x) => x.value === 'new'), 'Editing a value changes one cookie in place');
+await setCookie({ ...old, isSession: true, path: '/moved' }, tab, old);
+assert(ids().join() === 'sid www.shop.test /a ,sid www.shop.test /moved ', 'Changing the path moves only that cookie');
+jar = [c({ domain: 'localhost' })];
+await setCookie({ ...jar[0], hostOnly: false, isSession: true, value: 'x' }, 'http://localhost/', jar[0]);
+assert(jar.some((x) => x.value === 'x'), 'An edit never ends with the edited cookie gone');
+
 console.log(`\nDelete suite: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

@@ -319,7 +319,8 @@ export function buildCookieUrl(cookie, fallbackTabUrl) {
  * Set (create or update) a cookie
  * @param {object} cookieData
  * @param {string} [fallbackTabUrl]
- * @param {object} [previousCookie] - If provided and key fields changed, deletes the old one
+ * @param {object} [previousCookie] - The cookie being edited. If its name, domain or path
+ *   changed, it is deleted, but only once the new cookie is stored.
  */
 export async function setCookie(cookieData, fallbackTabUrl, previousCookie = null) {
   // isRestore: Undo puts back a cookie that already existed, and those may have no name.
@@ -346,11 +347,15 @@ export async function setCookie(cookieData, fallbackTabUrl, previousCookie = nul
     cleanPath = '/' + cleanPath;
   }
 
-  const targetUrl = buildCookieUrl({
+  let targetUrl = buildCookieUrl({
     domain: cleanDomain || (previousCookie ? previousCookie.domain : ''),
     path: cleanPath,
     secure
   }, fallbackTabUrl);
+  // Turning Secure off means overwriting a Secure cookie, which http may not do.
+  if (previousCookie && previousCookie.secure) {
+    targetUrl = targetUrl.replace(/^http:/, 'https:');
+  }
 
   const setDetails = {
     url: targetUrl,
@@ -382,21 +387,6 @@ export async function setCookie(cookieData, fallbackTabUrl, previousCookie = nul
     }
   }
 
-  // If old cookie exists and name, domain, or path changed, remove the previous cookie first
-  if (previousCookie) {
-    const keyChanged = previousCookie.name !== setDetails.name ||
-      previousCookie.domain !== setDetails.domain ||
-      previousCookie.path !== setDetails.path;
-
-    if (keyChanged) {
-      try {
-        await deleteCookie(previousCookie, fallbackTabUrl);
-      } catch (err) {
-        console.warn('Could not remove previous cookie during rename:', err);
-      }
-    }
-  }
-
   if (typeof chrome === 'undefined' || !chrome.cookies || !chrome.cookies.set) {
     const idx = mockStore.findIndex(c => c.name === setDetails.name);
     const newEntry = {
@@ -421,6 +411,25 @@ export async function setCookie(cookieData, fallbackTabUrl, previousCookie = nul
   const result = await chrome.cookies.set(setDetails);
   if (!result) {
     throw new Error(chrome.runtime.lastError?.message || 'Failed to save cookie. Verify permissions and domain.');
+  }
+
+  if (previousCookie) {
+    // The returned cookie is not used: with same-named cookies Chrome can
+    // return a different one. The old cookie goes only if the new one is
+    // stored under its own identity, so an edit never loses the cookie.
+    const written = {
+      ...setDetails,
+      domain: setDetails.domain ? '.' + setDetails.domain.replace(/^\./, '').toLowerCase() : new URL(targetUrl).hostname
+    };
+    const moved = written.name !== previousCookie.name || written.domain !== previousCookie.domain ||
+      written.path !== previousCookie.path;
+    if (moved && await findStoredCookie(written)) {
+      try {
+        await deleteCookie(previousCookie, fallbackTabUrl);
+      } catch (err) {
+        console.warn('Could not remove previous cookie during rename:', err);
+      }
+    }
   }
   return result;
 }
