@@ -16,7 +16,7 @@ import {
   buildCookieUrl
 } from '../src/cookie-manager.js';
 
-import { FEATURE_FLAGS, isFeatureEnabled } from '../src/feature-flags.js';
+import { initPro, onCookiesReloaded } from './pro.js';
 
 // Application State
 const state = {
@@ -355,6 +355,7 @@ function closeModal(modalEl) {
 // Initialize Application
 async function init() {
   attachEventListeners();
+  initPro({ state, showToast, openModal, closeModal, escapeHtml, createCookieCard, reloadCookies, endUndoOffer });
   await loadTabAndCookies();
 }
 
@@ -407,6 +408,7 @@ async function reloadCookies() {
 
     updateFilterCounts();
     applyFilterAndRender();
+    await onCookiesReloaded();
   } catch (err) {
     console.error('Failed to load cookies:', err);
     showToast('Failed to load cookies: ' + err.message, true);
@@ -541,7 +543,7 @@ function createCookieCard(cookie) {
   const card = document.createElement('div');
   card.className = 'cookie-card';
   card.setAttribute('role', 'listitem');
-  const cookieKey = `${cookie.name}@@${cookie.domain}@@${cookie.path}`;
+  const cookieKey = `${cookie.name}@@${cookie.domain}@@${cookie.path}@@${JSON.stringify(cookie.partitionKey || '')}`;
   const isExpanded = state.expandedCookieKeys.has(cookieKey);
   if (isExpanded) card.classList.add('expanded');
 
@@ -805,7 +807,7 @@ function renderCardEditor(editorEl, cookie) {
   });
 
   btnCancel.addEventListener('click', () => {
-    const cookieKey = `${cookie.name}@@${cookie.domain}@@${cookie.path}`;
+    const cookieKey = `${cookie.name}@@${cookie.domain}@@${cookie.path}@@${JSON.stringify(cookie.partitionKey || '')}`;
     state.expandedCookieKeys.delete(cookieKey);
     const card = editorEl.closest('.cookie-card');
     if (card) {

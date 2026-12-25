@@ -25,6 +25,7 @@
         <span id="badgeCount" class="cookie-counter">0</span>
       </div>
       <div class="header-actions">
+        <button id="btnOpenPro" class="btn btn-secondary btn-sm hidden" title="CookieSmith Pro">Pro</button>
         <button id="btnRefresh" class="icon-btn" title="Refresh Cookies" aria-label="Refresh">
           <svg class="icon" viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
@@ -293,6 +294,104 @@
         <div class="modal-footer">
           <button class="btn btn-secondary" data-close-modal="deleteAllModal">Cancel</button>
           <button id="btnConfirmDeleteAll" class="btn btn-danger">Yes, Delete All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Pro Panel -->
+    <div id="proPanel" class="modal-backdrop hidden" aria-label="CookieSmith Pro">
+      <div class="modal-dialog pro-dialog">
+        <div class="modal-header">
+          <h3 class="modal-title">CookieSmith Pro</h3>
+          <button class="modal-close" data-close-modal="proPanel" aria-label="Close">✕</button>
+        </div>
+
+        <div id="proLocked" class="modal-body">
+          <p class="modal-hint">Pro is a one-time purchase that adds:</p>
+          <ul class="pro-list">
+            <li>Saved cookie profiles, restored in one click</li>
+            <li>cookies.txt and Cookie header import and export</li>
+            <li>Search, edit and delete cookies across all sites</li>
+            <li>A report of known tracking cookies in your browser</li>
+          </ul>
+          <form id="proUnlockForm" class="form-group">
+            <label for="licenseInput">License key</label>
+            <textarea id="licenseInput" class="form-textarea mono" rows="4" autocomplete="off" spellcheck="false" aria-describedby="licenseError"></textarea>
+            <div id="licenseError" class="pro-error" role="alert"></div>
+            <div class="pro-actions"><button type="submit" class="btn btn-primary">Unlock Pro</button></div>
+          </form>
+          <p class="field-hint pro-wide">Your key is checked on this device. Nothing is sent anywhere.</p>
+        </div>
+
+        <div id="proUnlocked" class="pro-unlocked hidden">
+          <div class="pro-tabs" role="tablist">
+            <button id="proTab-profiles" class="chip" role="tab" aria-controls="proView-profiles">Profiles</button>
+            <button id="proTab-formats" class="chip" role="tab" aria-controls="proView-formats">Formats</button>
+            <button id="proTab-search" class="chip" role="tab" aria-controls="proView-search">All sites</button>
+            <button id="proTab-trackers" class="chip" role="tab" aria-controls="proView-trackers">Trackers</button>
+            <button id="btnRemoveLicense" class="pro-link" title="Remove the license key from this browser">Remove key</button>
+          </div>
+
+          <div id="proView-profiles" class="modal-body hidden" role="tabpanel" aria-labelledby="proTab-profiles">
+            <p id="profileSite" class="modal-hint"></p>
+            <form id="profileSaveForm" class="pro-inline-form">
+              <input id="profileName" class="form-input" maxlength="80" placeholder="Profile name, such as Account A" aria-label="Profile name">
+              <button id="btnSaveProfile" type="submit" class="btn btn-primary btn-sm">Save this site</button>
+            </form>
+            <p class="field-hint pro-wide">Restoring replaces all of the site's cookies. Profiles stay on this device but are not encrypted, and they can contain sign-in cookies.</p>
+            <button id="btnUndoRestore" type="button" class="btn btn-secondary btn-sm hidden">Undo last restore</button>
+            <p id="profileStorage" class="pro-error hidden"></p>
+            <div id="profileList" class="pro-rows" role="list"></div>
+            <p id="profileEmpty" class="modal-hint">No profiles saved yet.</p>
+            <div class="pro-actions">
+              <label class="btn btn-secondary btn-sm file-upload-btn"><span>Import profiles</span>
+                <input id="profileImportFile" type="file" accept=".json,application/json" class="hidden-file-input"></label>
+              <button id="btnExportProfiles" type="button" class="btn btn-secondary btn-sm">Export all profiles</button>
+            </div>
+          </div>
+
+          <div id="proView-formats" class="modal-body hidden" role="tabpanel" aria-labelledby="proTab-formats">
+            <p id="formatProblem" class="pro-error"></p>
+            <div class="pro-inline-form">
+              <select id="formatSource" class="form-select" aria-label="Cookies to export"></select>
+              <select id="formatType" class="form-select" aria-label="Export format">
+                <option value="netscape">cookies.txt (Netscape)</option>
+                <option value="header">Cookie header (names and values only)</option>
+              </select>
+            </div>
+            <textarea id="formatOutput" class="form-textarea mono" rows="5" readonly spellcheck="false" aria-label="Exported cookies"></textarea>
+            <p id="formatNote" class="field-hint pro-wide"></p>
+            <div class="pro-actions">
+              <button id="btnCopyFormat" type="button" class="btn btn-secondary btn-sm">Copy</button>
+              <button id="btnDownloadFormat" type="button" class="btn btn-primary btn-sm">Download</button>
+            </div>
+            <div class="form-group pro-section">
+              <label for="formatInput">Import cookies.txt or a Cookie header</label>
+              <textarea id="formatInput" class="form-textarea mono" rows="4" spellcheck="false"></textarea>
+              <input id="formatProfileName" class="form-input" maxlength="80" placeholder="Optional: save as a profile with this name instead" aria-label="Save as profile name">
+            </div>
+            <div class="pro-actions">
+              <label class="btn btn-secondary btn-sm file-upload-btn"><span>Choose file</span>
+                <input id="formatImportFile" type="file" accept=".txt,text/plain" class="hidden-file-input"></label>
+              <button id="btnImportFormat" type="button" class="btn btn-primary btn-sm">Import</button>
+            </div>
+          </div>
+
+          <div id="proView-search" class="modal-body hidden" role="tabpanel" aria-labelledby="proTab-search">
+            <input id="proSearchInput" class="form-input" placeholder="Search cookies on every site" aria-label="Search cookies on every site" autocomplete="off" spellcheck="false">
+            <p id="proSearchStatus" class="field-hint pro-wide" role="status"></p>
+            <div id="proSearchResults" class="cookie-list" role="list"></div>
+          </div>
+
+          <div id="proView-trackers" class="modal-body hidden" role="tabpanel" aria-labelledby="proTab-trackers">
+            <p id="trackerSummary" class="modal-warning-text"></p>
+            <p id="trackerScope" class="modal-hint"></p>
+            <div class="pro-actions">
+              <button id="btnDownloadReportText" type="button" class="btn btn-secondary btn-sm">Download text</button>
+              <button id="btnDownloadReportHtml" type="button" class="btn btn-secondary btn-sm">Download HTML</button>
+            </div>
+            <div id="trackerResults" class="pro-rows" role="list"></div>
+          </div>
         </div>
       </div>
     </div>

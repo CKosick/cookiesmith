@@ -43,6 +43,12 @@ const filesToScan = [
   'popup/popup.js',
   'src/cookie-manager.js',
   'src/feature-flags.js',
+  'popup/pro.js',
+  'src/license.js',
+  'src/profiles.js',
+  'src/cookie-formats.js',
+  'src/tracker-report.js',
+  'src/tracker-list.js',
   'privacy.html'
 ];
 
@@ -76,6 +82,9 @@ for (const relPath of filesToScan) {
   const content = fs.readFileSync(fullPath, 'utf8');
 
   for (const { regex, desc } of forbiddenPatterns) {
+    // The bundled tracker list has to name trackers. It is held to a stricter
+    // rule below instead: data only, so it cannot load or contact any of them.
+    if (relPath === 'src/tracker-list.js' && /SDK$|domain$/.test(desc)) continue;
     const match = content.match(regex);
     assert(
       !match,
@@ -83,6 +92,14 @@ for (const relPath of filesToScan) {
     );
   }
 }
+
+const trackerList = fs.readFileSync(path.join(repoRoot, 'src/tracker-list.js'), 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/'[^'\n]*'/g, "''");
+assert(!/[()`"]|=>|https?:|\bimport\b|\bfunction\b/.test(trackerList), '[src/tracker-list.js] Contains data only: no calls, functions, imports or URLs');
+
+const shipped = ['background', 'popup', 'src'].flatMap(dir =>
+  fs.readdirSync(path.join(repoRoot, dir)).filter(f => /\.(js|html|css)$/.test(f)).map(f => `${dir}/${f}`));
+assert(shipped.every(f => filesToScan.includes(f)), 'Every shipped script, page and stylesheet is covered by this scan');
 
 // -------------------------------------------------------------------
 // Suite 2: Manifest V3 Compliance Check
