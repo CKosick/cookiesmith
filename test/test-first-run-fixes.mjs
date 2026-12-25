@@ -146,7 +146,7 @@ assert(popupJs.includes('snapshotCookieForUndo'), 'Delete flow snapshots the ful
 assert(popupJs.includes('Deleted cookie "${cookie.name}" from ${cookie.domain'), 'Delete toast names the cookie and its domain');
 const undoDurationMatch = popupJs.match(/UNDO_TOAST_DURATION_MS = (\d+)/);
 assert(Boolean(undoDurationMatch) && Number(undoDurationMatch[1]) >= 10000, 'Undo offer lasts at least 10 seconds');
-assert(popupJs.includes('setCookie({ ...snapshot }'), 'Undo re-creates the cookie from the snapshot via setCookie');
+assert(popupJs.includes('setCookie({ ...snapshot, isRestore: true }'), 'Undo re-creates the cookie from the snapshot via setCookie');
 assert(popupJs.includes('Restored cookie'), 'Undo confirms the restore and the list reloads');
 assert(popupJs.includes('buildCookieUrl(snapshot'), 'Undo builds its restore URL from the snapshot, not from the tab (host-only cookies return to their own host)');
 assert(popupJs.includes('partitionKey: cookie.partitionKey'), 'Undo snapshot keeps the cookie partitionKey');

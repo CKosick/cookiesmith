@@ -36,13 +36,16 @@ globalThis.chrome = {
       return jar.filter((c) => {
         if (q.partitionKey ? c.partitionKey?.topLevelSite !== q.partitionKey.topLevelSite : c.partitionKey) return false;
         const d = c.domain.replace(/^\./, '');
+        if (q.name !== undefined && c.name !== q.name) return false;
         return !q.domain || d === q.domain || d.endsWith('.' + q.domain);
       });
     },
     async set({ url, ...d }) {
       if (d.name === 'refused') return null;
       const cookie = { ...d, domain: d.domain || hostOf(url), hostOnly: !d.domain };
-      jar = jar.filter((c) => idOf(c) !== idOf(cookie)).concat(cookie);
+      jar = jar.filter((c) => idOf(c) !== idOf(cookie));
+      if (d.expirationDate <= Date.now() / 1000) return null;
+      jar.push(cookie);
       return cookie;
     },
     async remove(d) { jar = jar.filter((c) => !(c.name === d.name && c.domain.replace(/^\./, '') === hostOf(d.url) && c.partitionKey?.topLevelSite === d.partitionKey?.topLevelSite)); return null; }

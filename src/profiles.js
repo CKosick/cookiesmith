@@ -6,7 +6,7 @@
  * per profile, and are never sent anywhere.
  */
 
-import { buildCookieUrl } from './cookie-manager.js';
+import { buildCookieUrl, deleteCookie } from './cookie-manager.js';
 
 const PREFIX = 'cookiesmith_profile_';
 const FILE_FORMAT = 'cookiesmith-profiles';
@@ -85,11 +85,7 @@ export async function writeCookies(cookies) {
 export async function replaceSiteCookies(site, cookies) {
   const previous = (await collectSiteCookies(site)).map(pickFields);
   for (const cookie of previous) {
-    const details = { url: buildCookieUrl(cookie), name: cookie.name };
-    if (cookie.partitionKey) details.partitionKey = cookie.partitionKey;
-    // One removal can also take a same-named cookie with it, so a "nothing
-    // removed" answer is normal. What is left is checked below instead.
-    await chrome.cookies.remove(details).catch(() => {});
+    await deleteCookie(cookie).catch(() => {}); // what is left is counted below
   }
   const leftover = await collectSiteCookies(site);
   const result = await writeCookies(cookies.filter((c) => belongsToSite(c, site)));

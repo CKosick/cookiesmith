@@ -313,7 +313,7 @@ async function undoLastDelete() {
   // setCookie would otherwise fall back to the tab's host for it.
   const restoreUrl = buildCookieUrl(snapshot, state.tabInfo.url);
   try {
-    await setCookie({ ...snapshot }, restoreUrl);
+    await setCookie({ ...snapshot, isRestore: true }, restoreUrl);
   } catch (err) {
     if (snapshot.partitionKey) {
       // Never fall back to restoring a partitioned cookie unpartitioned;

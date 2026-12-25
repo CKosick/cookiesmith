@@ -7,6 +7,7 @@
  * - First-Run Audit Fixes Verification (test-first-run-fixes.mjs)
  * - 3rd Party Filter (test-third-party.mjs)
  * - CookieSmith Pro (test-pro.mjs)
+ * - Exact Delete, Undo & Edit (test-delete.mjs)
  */
 
 import { execSync } from 'child_process';
@@ -22,7 +23,8 @@ const testSuites = [
   { name: 'Import/Export Stress & Compatibility Suite', file: 'test/test-import-export-stress.mjs' },
   { name: 'First-Run Audit Fixes Verification', file: 'test/test-first-run-fixes.mjs' },
   { name: '3rd Party Filter (Partitioned Cookies)', file: 'test/test-third-party.mjs' },
-  { name: 'CookieSmith Pro', file: 'test/test-pro.mjs' }
+  { name: 'CookieSmith Pro', file: 'test/test-pro.mjs' },
+  { name: 'Exact Delete, Undo & Edit', file: 'test/test-delete.mjs' }
 ];
 
 let totalPassed = 0;

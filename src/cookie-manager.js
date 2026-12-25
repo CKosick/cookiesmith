@@ -322,7 +322,8 @@ export function buildCookieUrl(cookie, fallbackTabUrl) {
  * @param {object} [previousCookie] - If provided and key fields changed, deletes the old one
  */
 export async function setCookie(cookieData, fallbackTabUrl, previousCookie = null) {
-  if (!cookieData.name || cookieData.name.trim() === '') {
+  // isRestore: Undo puts back a cookie that already existed, and those may have no name.
+  if (!cookieData.isRestore && (!cookieData.name || cookieData.name.trim() === '')) {
     throw new Error('Cookie name is required.');
   }
 
@@ -424,8 +425,24 @@ export async function setCookie(cookieData, fallbackTabUrl, previousCookie = nul
   return result;
 }
 
+const partitionId = (key) => key ? `${key.topLevelSite}|${Boolean(key.hasCrossSiteAncestor)}` : '';
+
+/** Look up the one stored cookie with this name, domain, path and partition. */
+async function findStoredCookie(cookie) {
+  const query = { name: cookie.name, domain: cookie.domain.replace(/^\./, '') };
+  if (cookie.storeId) query.storeId = cookie.storeId;
+  if (cookie.partitionKey) query.partitionKey = cookie.partitionKey;
+  const found = await chrome.cookies.getAll(query);
+  return found.find(c => c.domain === cookie.domain && c.path === cookie.path &&
+    partitionId(c.partitionKey) === partitionId(cookie.partitionKey));
+}
+
 /**
- * Delete a single cookie
+ * Delete a single cookie, and only that one.
+ *
+ * chrome.cookies.remove takes just a URL and a name, so it also removes
+ * same-named cookies on parent paths and domains. Overwriting the cookie with
+ * an expired copy matches name, domain, path and partition exactly.
  */
 export async function deleteCookie(cookie, fallbackTabUrl) {
   if (typeof chrome === 'undefined' || !chrome.cookies || !chrome.cookies.remove) {
@@ -434,23 +451,45 @@ export async function deleteCookie(cookie, fallbackTabUrl) {
     return { name: cookie.name };
   }
 
-  const url = buildCookieUrl(cookie, fallbackTabUrl);
-  const removeDetails = {
-    url,
-    name: cookie.name
-  };
-  if (cookie.storeId) {
-    removeDetails.storeId = cookie.storeId;
-  }
-  if (cookie.partitionKey) {
-    removeDetails.partitionKey = cookie.partitionKey;
+  if (!await findStoredCookie(cookie)) {
+    throw new Error(`Failed to delete cookie "${cookie.name}": it no longer exists.`);
   }
 
-  const result = await chrome.cookies.remove(removeDetails);
-  if (!result) {
-    throw new Error(chrome.runtime.lastError?.message || `Failed to delete cookie "${cookie.name}".`);
+  // Always https: an http URL may not touch a cookie that shadows a Secure one.
+  const target = { url: buildCookieUrl(cookie, fallbackTabUrl).replace(/^http:/, 'https:'), name: cookie.name };
+  if (cookie.storeId) target.storeId = cookie.storeId;
+  if (cookie.partitionKey) target.partitionKey = cookie.partitionKey;
+
+  const expired = {
+    ...target,
+    value: 'deleted', // a cookie without a name is refused if its value is empty too
+    path: cookie.path,
+    secure: Boolean(cookie.secure),
+    httpOnly: Boolean(cookie.httpOnly),
+    expirationDate: 1
+  };
+  if (cookie.sameSite) expired.sameSite = cookie.sameSite;
+  if (!cookie.hostOnly) expired.domain = cookie.domain;
+  try {
+    await chrome.cookies.set(expired);
+  } catch {
+    // Checked below: the cookie is either gone or it is not.
   }
-  return result;
+
+  if (await findStoredCookie(cookie)) {
+    // Some cookies cannot be written any more, so they cannot be overwritten.
+    // remove() is safe only if this is the one cookie it would match.
+    const { partitionKey, ...query } = target;
+    const matches = await chrome.cookies.getAll(query);
+    if (partitionKey) matches.push(...await chrome.cookies.getAll(target));
+    if (matches.length > 1) {
+      throw new Error(`Failed to delete cookie "${cookie.name}" without also deleting another cookie with the same name.`);
+    }
+    if (!await chrome.cookies.remove(target)) {
+      throw new Error(`Failed to delete cookie "${cookie.name}".`);
+    }
+  }
+  return { name: cookie.name };
 }
 
 /**
