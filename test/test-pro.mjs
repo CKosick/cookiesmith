@@ -87,6 +87,12 @@ assert(await reason('  ') === 'empty', 'An empty key asks for a key');
 assert(!(await license.activateLicense(good)).valid && !store.cookiesmith_license, 'A key that fails the embedded public key is not stored');
 store.cookiesmith_license = { token: good, state: 'valid' };
 assert(!(await license.loadLicense()).valid, 'A stored "valid" state is not trusted without a valid key');
+const realImport = crypto.subtle.importKey;
+crypto.subtle.importKey = async () => { throw new DOMException('Unrecognized name.', 'NotSupportedError'); };
+const oldChrome = await license.verifyLicense(good, key);
+delete crypto.subtle.importKey;
+assert(!oldChrome.valid && /needs Chrome 137 or newer/.test(oldChrome.message), 'A browser without Ed25519 gets a plain message, not an "invalid key" one');
+assert(crypto.subtle.importKey === realImport && (await license.verifyLicense(good, key)).valid, 'The same key works once the browser supports it');
 if (process.env.RELEASE) assert(!license.LICENSE_KEY.kid.startsWith('test'), 'Release build embeds the production public key');
 
 console.log('\n[Profiles]');
@@ -180,6 +186,7 @@ const popup = fs.readFileSync(new URL('../popup/popup.html', import.meta.url), '
 assert(/id="proPanel" class="modal-backdrop hidden"/.test(popup) && /id="proUnlocked" class="[^"]*hidden"/.test(popup), 'Pro panel and Pro tools start hidden');
 const manifest = JSON.parse(fs.readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
 assert(same(manifest.permissions, ['cookies', 'activeTab', 'storage']) && same(manifest.host_permissions, ['<all_urls>']), 'Manifest permissions are the same as 1.1.1');
+assert(!('minimum_chrome_version' in manifest), 'No minimum Chrome version: free features keep working on older Chrome');
 
 console.log(`\nPro suite: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);
