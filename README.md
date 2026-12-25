@@ -18,7 +18,7 @@ When Google deprecated Manifest V2, trusted legacy cookie managers like *EditThi
 2. **Zero Telemetry:** No Google Analytics, no Mixpanel, no tracking pixels, no telemetry pings.
 3. **Zero Network Traffic:** CookieSmith makes **zero outbound HTTP/HTTPS requests**—ever. Verify this in DevTools Network tab.
 4. **Manifest V3 Native:** Built from the ground up for modern Chrome with an ephemeral service worker lifecycle.
-5. **No Paywalls or Accounts:** No sign-ups, no license keys, no monetization code in the MVP.
+5. **No Accounts:** No sign-ups and no subscriptions. Every free feature stays free. An optional one-time Pro license adds extra tools, and its key is checked on your device with no network request.
 
 ---
 
@@ -36,6 +36,13 @@ When Google deprecated Manifest V2, trusted legacy cookie managers like *EditThi
 - **Lossless Import / Export:** Export cookies to standard JSON (clipboard or `.json` file download) and import cookies with validation.
 - **Tab Scope Toggle:** Switch between cookies for the exact tab URL or all cookies across the entire domain (`*.example.com`).
 
+### CookieSmith Pro (optional, one-time purchase)
+
+- **Saved profiles:** Save all of a site's cookies under a name and restore them in one click. Profiles stay on your device and are not encrypted.
+- **cookies.txt and Cookie header:** Import and export both. SameSite and partition details travel in a `# CookieSmith:` comment line in cookies.txt. Header strings carry names and values only.
+- **Search all sites:** Find, edit, and delete cookies on any site.
+- **Tracker report:** Known tracking cookies across the whole browser, from a bundled list. It is not specific to the current page.
+
 ---
 
 ## Architecture & Code Structure
@@ -50,10 +57,16 @@ cookiesmith/
 ├── popup/                     # User interface (zero remote assets)
 │   ├── popup.html             # Clean semantic HTML popup
 │   ├── popup.css              # Modern dark forge design system
-│   └── popup.js               # Reactive UI controller & event handlers
+│   ├── popup.js               # Reactive UI controller & event handlers
+│   └── pro.js                 # Pro panel
 ├── src/
 │   ├── cookie-manager.js      # Core chrome.cookies abstraction (CRUD, search, filter)
-│   └── feature-flags.js       # Architectural seam for future Pro capabilities
+│   ├── license.js             # Offline license key check (Ed25519, public key only)
+│   ├── profiles.js            # Pro: saved cookie profiles
+│   ├── cookie-formats.js      # Pro: cookies.txt and Cookie header
+│   ├── tracker-list.js        # Pro: bundled, versioned tracker list
+│   ├── tracker-report.js      # Pro: browser-wide tracker report
+│   └── feature-flags.js       # Which Pro features this build contains
 ├── background/
 │   └── service-worker.js      # Ephemeral service worker updating tab cookie count badge
 ├── test/
@@ -65,8 +78,13 @@ cookiesmith/
 └── README.md
 ```
 
-### Pro Features Seam (`src/feature-flags.js`)
-Per the development work order, CookieSmith MVP has zero monetization, no license servers, and no paywalls. Future capabilities (such as multi-environment profile switching, encrypted team sharing, or tracker audit reports) are architected cleanly behind `feature-flags.js` without complicating the free MVP core.
+### License Keys (`src/license.js`)
+A key is a compact JWS: `base64url(header).base64url(payload).base64url(signature)`, signed with Ed25519.
+
+- Header: `{"alg":"EdDSA","kid":"<key ID>"}`. The key ID must match the one in `LICENSE_KEY`.
+- Payload: `{"product":"cookiesmith-pro"}`, optionally with `email_hash` and `iat`.
+
+Only the public key is in this repository. For local testing, sign a key with `node scripts/sign-test-license.mjs <private-key.pem>`. Before a release build, replace the `LICENSE_KEY` line and run `RELEASE=1 node test/run-all-tests.mjs`, which fails if the test key is still embedded. Checking keys needs Chrome 137 or newer; the free features do not.
 
 ---
 

@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — CookieSmith
 
-> Last Updated: 2026-10-14
+> Last Updated: 2026-12-25 (Pro release draft, not submitted. Needs Cliff's approval.)
 
 ## Store Listing
 
@@ -28,6 +28,15 @@ KEY FEATURES
 - Import cookies from a JSON file or pasted JSON, with per-item error reporting.
 - Built strictly for Manifest V3 with an ephemeral service worker lifecycle.
 
+Everything above is free and complete, with no limits or time trial.
+
+COOKIESMITH PRO (OPTIONAL, $10 ONE TIME)
+- Saved profiles: save all of a site's cookies under a name and restore them in one click, for example to switch between two accounts.
+- More formats: import and export Netscape cookies.txt and Cookie header strings. Header strings carry names and values only.
+- Search all sites: find, edit, and delete cookies on any site from one panel.
+- Tracker report: list known tracking cookies across your whole browser, with the reason for each, and save it as text or HTML. It is not specific to the page you have open.
+Pro is unlocked with a license key that is checked on your device. There is no account and no subscription.
+
 HOW TO USE IT
 1. Click the CookieSmith icon in your browser toolbar while on any webpage.
 2. View the complete list of cookies for the current site.
@@ -36,7 +45,9 @@ HOW TO USE IT
 5. Use "Clear All" whenever you need a clean session reset.
 
 PRIVACY & PERMISSIONS
-CookieSmith does not collect, log, store, or transmit your personal data, browsing activity, or cookie contents. We request only the minimal permissions necessary for the chrome.cookies API to inspect cookies on the active tab and keep the cookie count badge current.
+CookieSmith does not collect or transmit your personal data, browsing activity, or cookie contents. The free features do not store cookie contents. If you use Pro, cookie contents are stored only on your device, and only in the profiles you choose to save. Profiles are not encrypted.
+CookieSmith requests only the permissions it needs to show and manage cookies for the site you are on, keep the cookie count badge current, and, with Pro, search cookies across all sites and check them against its bundled tracker list.
+CookieSmith Pro is unlocked with a license key bought on a separate storefront site, which handles payment under its own privacy policy. The key you enter is checked on your device. CookieSmith collects nothing from it and sends nothing.
 
 SUPPORT & SOURCE CODE
 CookieSmith is fully open source. You can inspect the source code, verify network silence in Chrome DevTools, report issues, and submit feedback via GitHub.
@@ -46,7 +57,7 @@ CookieSmith is built and published by Cliff Kosick and is not affiliated with an
 Developer Tools
 
 **Single Purpose** [REQUIRED]
-Inspect, edit, create, import, export, and delete cookies for the active webpage in a local popup interface.
+View and manage browser cookies in a local popup interface.
 
 **Primary Language** [REQUIRED]
 English
@@ -79,8 +90,8 @@ English
 |---|---|---|
 | `cookies` | permissions | Reads, creates, edits and deletes cookies when the user acts in the popup, and reads the active tab's cookie count to show it on the toolbar badge. Cookie contents never leave the device. |
 | `activeTab` | permissions | Allows detecting the active tab's hostname and protocol when the user clicks the extension action, so CookieSmith displays cookies relevant strictly to that active webpage. |
-| `storage` | permissions | Stores one local flag recording that the user dismissed the first-run guide. Nothing is synced off the device. |
-| `<all_urls>` | host_permissions | Required by Chrome's extension security model for the `chrome.cookies` API to inspect and manage cookies on whichever website the user chooses to open CookieSmith on. It reads cookies only for the site in the active tab, and never makes background web requests. |
+| `storage` | permissions | Stores a flag recording that the user dismissed the first-run guide and, for Pro users, their license key and the cookie profiles they choose to save. Nothing is synced off the device. |
+| `<all_urls>` | host_permissions | Required by Chrome's extension security model for the `chrome.cookies` API to inspect and manage cookies on whichever website the user chooses to open CookieSmith on. The free features read cookies only for the site in the active tab. With Pro, the user can also search cookies across all sites and list known tracking cookies. Cookies are read locally, and the extension never makes web requests. |
 
 ---
 
@@ -122,7 +133,7 @@ CookieSmith does not collect, transmit, or share any user data.
 
 **Visibility**: Public
 **Regions**: All regions
-**Pricing**: Free
+**Pricing**: Free, with an optional $10 one-time Pro license sold on a separate storefront (storefront to be confirmed)
 
 ---
 

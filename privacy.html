@@ -108,17 +108,17 @@
       <img src="icons/icon-48.png" alt="CookieSmith">
       <div>
         <h1>CookieSmith Privacy Policy</h1>
-        <div class="date">Last Updated: October 5, 2026</div>
+        <div class="date">Last Updated: December 25, 2026</div>
       </div>
     </div>
 
     <div class="highlight-box">
       <strong>Zero Telemetry • 100% Local • Open Source</strong><br>
-      CookieSmith collects zero user data, logs zero analytics, and makes zero network requests. All cookie inspections, additions, edits, deletions, imports, and exports occur entirely on your local machine.
+      CookieSmith collects zero user data, contains zero analytics, and makes zero network requests. All cookie inspections, additions, edits, deletions, imports, and exports occur entirely on your local machine.
     </div>
 
     <h2>1. Data Collection: None</h2>
-    <p>CookieSmith does not collect, record, or transmit:</p>
+    <p>CookieSmith does not collect or transmit:</p>
     <ul>
       <li>Cookie names, values, or attributes</li>
       <li>Browsing history or URLs visited</li>
@@ -141,7 +141,7 @@
         <tr>
           <td><code>cookies</code></td>
           <td>API</td>
-          <td>Allows reading, adding, modifying, and deleting cookies when you open the popup. Data never leaves your machine.</td>
+          <td>Reads, adds, edits, and deletes cookies when you use the popup. It also counts the active tab's cookies for the toolbar badge, including while the popup is closed. Data never leaves your machine.</td>
         </tr>
         <tr>
           <td><code>activeTab</code></td>
@@ -151,23 +151,27 @@
         <tr>
           <td><code>storage</code></td>
           <td>API</td>
-          <td>Allows storing non-sensitive local UI preferences (like sort order) within your browser's local storage.</td>
+          <td>Stores data on your device only: whether you dismissed the first-run guide and, if you use CookieSmith Pro, your license key and the cookie profiles you save.</td>
         </tr>
         <tr>
           <td><code>&lt;all_urls&gt;</code></td>
           <td>Host</td>
-          <td>Required by Chrome for the <code>chrome.cookies</code> API to inspect cookies on whichever site you choose to open the tool on.</td>
+          <td>Lets CookieSmith work with cookies on whichever site you open it on. With CookieSmith Pro, it also lets you search cookies across all sites and check them against a bundled list of known trackers, when you open those tools.</td>
         </tr>
       </tbody>
     </table>
 
-    <h2>3. Third-Party Services</h2>
+    <h2>3. CookieSmith Pro</h2>
+    <p><strong>License key:</strong> CookieSmith Pro is unlocked with a license key bought on a separate storefront site, which handles payment under its own privacy policy. The key you enter is checked on your device. CookieSmith collects nothing from it and sends nothing.</p>
+    <p><strong>Saved profiles:</strong> Saved profiles contain full cookie contents, which can include sign-in cookies. They are stored only on your device, only when you save them, and they are not encrypted. Deleting a profile or removing CookieSmith deletes them. Files you export are yours to protect.</p>
+
+    <h2>4. Third-Party Services</h2>
     <p>CookieSmith connects to zero external services. It contains no tracking SDKs, no advertising code, and no external font/asset CDNs.</p>
 
-    <h2>4. Independent Verification & Auditing</h2>
+    <h2>5. Independent Verification & Auditing</h2>
     <p>CookieSmith is 100% open source. You can inspect the source code, verify that no outbound network requests occur in Chrome DevTools Network panel, and build the extension directly from source.</p>
 
-    <h2>5. Contact</h2>
+    <h2>6. Contact</h2>
     <p>For questions or verification inquiries, please visit our open source repository at <a href="https://github.com/CKosick/cookiesmith" target="_blank">github.com/CKosick/cookiesmith</a> or contact <a href="mailto:cliff@cookiesmith.dev">cliff@cookiesmith.dev</a>.</p>
   </div>
 </body>
