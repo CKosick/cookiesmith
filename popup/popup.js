@@ -6,6 +6,7 @@
 import {
   getActiveTab,
   getCookies,
+  getThirdPartyCookies,
   setCookie,
   deleteCookie,
   deleteAllCookies,
@@ -21,6 +22,8 @@ import { FEATURE_FLAGS, isFeatureEnabled } from '../src/feature-flags.js';
 const state = {
   tabInfo: null,
   rawCookies: [],
+  // Shown only under the 3rd Party chip; never part of All, Export or Clear All
+  thirdPartyCookies: [],
   filteredCookies: [],
   expandedCookieKeys: new Set(),
   searchQuery: '',
@@ -385,6 +388,7 @@ async function reloadCookies() {
     state.rawCookies = await getCookies(state.tabInfo, {
       domainWide: state.domainWideScope
     });
+    state.thirdPartyCookies = await getThirdPartyCookies(state.tabInfo);
     elements.badgeCount.textContent = String(state.rawCookies.length);
 
     // Fix 3 support: when Tab URL scope is empty, learn whether the wider
@@ -416,14 +420,12 @@ function updateFilterCounts() {
   let persistent = 0;
   let secure = 0;
   let httpOnly = 0;
-  let thirdParty = 0;
 
   for (const c of state.rawCookies) {
     if (c.isSession) session++;
     else persistent++;
     if (c.secure) secure++;
     if (c.httpOnly) httpOnly++;
-    if (c.isThirdParty) thirdParty++;
   }
 
   elements.chipCountAll.textContent = String(all);
@@ -431,12 +433,13 @@ function updateFilterCounts() {
   elements.chipCountPersistent.textContent = String(persistent);
   elements.chipCountSecure.textContent = String(secure);
   elements.chipCountHttpOnly.textContent = String(httpOnly);
-  elements.chipCountThirdParty.textContent = String(thirdParty);
+  elements.chipCountThirdParty.textContent = String(state.thirdPartyCookies.length);
 }
 
 // Filter, sort, and render cookie list
 function applyFilterAndRender() {
-  state.filteredCookies = filterAndSortCookies(state.rawCookies, {
+  const source = state.activeFilter === 'thirdparty' ? state.thirdPartyCookies : state.rawCookies;
+  state.filteredCookies = filterAndSortCookies(source, {
     search: state.searchQuery,
     filter: state.activeFilter,
     sort: state.activeSort
@@ -463,7 +466,9 @@ function renderCookieList() {
     if (state.searchQuery || state.activeFilter !== 'all') {
       elements.btnEmptyScope.classList.add('hidden');
       elements.emptyTitle.textContent = 'No matching cookies';
-      elements.emptyDesc.textContent = 'No cookies match your active search or filter criteria.';
+      elements.emptyDesc.textContent = state.activeFilter === 'thirdparty' && !state.searchQuery
+        ? 'This lists third-party cookies the browser has partitioned to this site. Other third-party cookies are not tied to a site, so they cannot be shown here.'
+        : 'No cookies match your active search or filter criteria.';
       elements.btnEmptyAdd.textContent = 'Reset Filters';
       elements.btnEmptyAdd.onclick = () => {
         state.searchQuery = '';
@@ -845,7 +850,8 @@ function renderCardEditor(editorEl, cookie) {
         hostOnly: isHostOnly,
         isSession: isSessionNow,
         expirationDate,
-        storeId: cookie.storeId
+        storeId: cookie.storeId,
+        partitionKey: cookie.partitionKey
       }, state.tabInfo.url, cookie);
 
       await dismissGuideStrip();

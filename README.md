@@ -32,7 +32,7 @@ When Google deprecated Manifest V2, trusted legacy cookie managers like *EditThi
   - `Session` vs `Persistent`
   - `Secure`
   - `HttpOnly`
-  - `3rd Party` (identifies cross-origin/third-party tracker cookies)
+  - `3rd Party` (third-party cookies the browser has partitioned to the current site)
 - **Lossless Import / Export:** Export cookies to standard JSON (clipboard or `.json` file download) and import cookies with validation.
 - **Tab Scope Toggle:** Switch between cookies for the exact tab URL or all cookies across the entire domain (`*.example.com`).
 

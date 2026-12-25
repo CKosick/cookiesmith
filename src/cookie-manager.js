@@ -190,6 +190,40 @@ export async function getCookies(tabInfo, options = { domainWide: false }) {
 }
 
 /**
+ * Fetch third-party cookies that the browser has partitioned (CHIPS) to the
+ * tab's site. These are the only third-party cookies the cookies API can tie
+ * to a site; unpartitioned ones carry no record of where they are used, so
+ * they are not returned. Kept separate from getCookies so the site list,
+ * Export and Clear All never pick up another site's cookies.
+ */
+export async function getThirdPartyCookies(tabInfo) {
+  if (!tabInfo || !tabInfo.isSupported) {
+    return [];
+  }
+
+  if (typeof chrome === 'undefined' || !chrome.cookies || !chrome.cookies.getAll) {
+    return mockStore.map(cookie => enrichCookie(cookie, tabInfo)).filter(c => c.isThirdParty);
+  }
+
+  try {
+    // Chrome reduces the origin to its site, so no suffix list is needed here.
+    const cookies = await chrome.cookies.getAll({ partitionKey: { topLevelSite: tabInfo.origin } });
+    return cookies
+      .filter(c => c.partitionKey && c.partitionKey.topLevelSite)
+      .map(c => {
+        // Compare against the site Chrome computed: getBaseDomain only knows
+        // a few multi-part suffixes and would treat all of .co.nz as one site.
+        const baseDomain = new URL(c.partitionKey.topLevelSite).hostname;
+        return enrichCookie(c, { ...tabInfo, baseDomain });
+      })
+      .filter(c => c.isThirdParty);
+  } catch (err) {
+    console.warn('CookieSmith: error querying partitioned cookies:', err);
+    return [];
+  }
+}
+
+/**
  * Generate a unique key for deduplication
  */
 function getCookieKey(c) {
@@ -212,7 +246,7 @@ export function enrichCookie(cookie, tabInfo) {
     const tabBase = (tabInfo.baseDomain || '').toLowerCase();
 
     const isDirectMatch = tabHost === cookieDomainClean || tabHost.endsWith('.' + cookieDomainClean);
-    const isBaseMatch = cookieDomainClean.endsWith(tabBase);
+    const isBaseMatch = cookieDomainClean === tabBase || cookieDomainClean.endsWith('.' + tabBase);
 
     isThirdParty = !(isDirectMatch || isBaseMatch);
   }
@@ -295,7 +329,8 @@ export async function setCookie(cookieData, fallbackTabUrl, previousCookie = nul
   // Browser security rule: SameSite: None (no_restriction) requires Secure: true
   let secure = Boolean(cookieData.secure);
   let sameSite = cookieData.sameSite || 'lax';
-  if (sameSite === 'no_restriction') {
+  // Partitioned cookies require it too, whatever their SameSite value.
+  if (sameSite === 'no_restriction' || cookieData.partitionKey) {
     secure = true;
   }
 

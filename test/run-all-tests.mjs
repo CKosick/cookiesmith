@@ -5,6 +5,7 @@
  * - Security & Zero-Telemetry Audit (test-security-audit.mjs)
  * - Import/Export Stress & Compatibility Suite (test-import-export-stress.mjs)
  * - First-Run Audit Fixes Verification (test-first-run-fixes.mjs)
+ * - 3rd Party Filter (test-third-party.mjs)
  */
 
 import { execSync } from 'child_process';
@@ -18,7 +19,8 @@ const testSuites = [
   { name: 'Unit & Edge Cases Suite', file: 'test/test-cookie-manager.mjs' },
   { name: 'Security & Zero-Telemetry Audit', file: 'test/test-security-audit.mjs' },
   { name: 'Import/Export Stress & Compatibility Suite', file: 'test/test-import-export-stress.mjs' },
-  { name: 'First-Run Audit Fixes Verification', file: 'test/test-first-run-fixes.mjs' }
+  { name: 'First-Run Audit Fixes Verification', file: 'test/test-first-run-fixes.mjs' },
+  { name: '3rd Party Filter (Partitioned Cookies)', file: 'test/test-third-party.mjs' }
 ];
 
 let totalPassed = 0;

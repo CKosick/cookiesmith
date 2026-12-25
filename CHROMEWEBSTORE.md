@@ -22,7 +22,7 @@ KEY FEATURES
 - Add new cookies with an intuitive, pre-populated form.
 - Delete individual cookies with one click or clear all cookies for the site.
 - Real-time search across cookie names, domains, and values with instant matching.
-- Filter cookies by Session, Persistent, Secure, HttpOnly, and Third-Party context.
+- Filter cookies by Session, Persistent, Secure, and HttpOnly, and list third-party cookies partitioned to the current site.
 - Sort cookies by name, expiration date, or size.
 - Export cookies to standard JSON format (compatible with EditThisCookie and automated testing workflows) via clipboard or file download.
 - Import cookies from a JSON file or pasted JSON, with per-item error reporting.
@@ -154,4 +154,4 @@ cliff@cookiesmith.dev
 
 ### Known Issues / Limitations
 - Chrome internal pages (such as `chrome://extensions` or `about:blank`) do not allow cookie inspection by design. CookieSmith detects these pages and displays a clear explanatory message.
-- Third-party partitioned cookies are identified based on top-level origin matching and modern CHIPS metadata where exposed.
+- The 3rd Party filter lists only partitioned (CHIPS) third-party cookies for the current top-level site. Chrome does not record which site unpartitioned third-party cookies belong to, so they are not shown.
