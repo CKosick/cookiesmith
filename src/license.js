@@ -10,8 +10,7 @@
 
 export const PRODUCT_ID = 'cookiesmith-pro';
 
-// TEST KEY. Replace this one line with the production key before a release build.
-export const LICENSE_KEY = { kid: 'test-2026-12', spki: 'MCowBQYDK2VwAyEA5O0IQRQErg4pW+N2KW3gcFh0V45CgUK55gJb1NT0m3k=' };
+export const LICENSE_KEY = { kid: 'prod-2026-12', spki: 'MCowBQYDK2VwAyEAhjaPVtq/1dNB6D9TlXdXI2vAgTxzyL63+QJ2VdQDIt0=' };
 
 const STORAGE_KEY = 'cookiesmith_license';
 
